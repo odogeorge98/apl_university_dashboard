@@ -109,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function PageHeader({ title, sub, actions, breadcrumb }: { title?: string; sub?: string; actions?: ReactNode; breadcrumb?: ReactNode }) {
   return (
-    <header className={cx("page-head", breadcrumb && "has-crumb")}>
+    <header className={cx("page-head", !!breadcrumb && "has-crumb")}>
       {breadcrumb ? <div className="crumb-row"><div className="crumb">{breadcrumb}</div>{actions}</div> : (
         <>
           <div>
