@@ -63,7 +63,7 @@
 .tag-amber { display: inline-block; background: #fdf0d6; color: #a85a05; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
 
 /* ---------- Subscription ---------- */
-.sub { max-width: 1240px !important; }
+.sub { max-width: 100% !important; }
 .sub-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .eyebrow-r { font-size: 10.5px; letter-spacing: .12em; font-weight: 700; color: #8a93b0; }
 .stepper { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border: 1px solid #e9ecf6; border-radius: 12px; padding: 12px 18px; margin: 18px 0; list-style: none; } .stepper li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #98a1bb; } .stepper li span { width: 28px; height: 28px; border-radius: 50%; background: #eff1f8; display: grid; place-items: center; font-size: 11px; font-weight: 700; } .stepper li.on { color: var(--ink); font-weight: 700; } .stepper li.on span { background: #e6e1ff; color: var(--primary); } .stepper li.done { color: var(--ink); } .stepper li.done span { background: #e6e1ff; color: var(--primary); }
 .sub-toggle { display: flex; justify-content: space-between; align-items: center; margin: 18px 0; } .pill-toggle { display: inline-flex; background: #eceef8; border-radius: 12px; padding: 5px; } .pill-toggle button { border: 0; background: none; padding: 10px 20px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #6b7599; display: flex; align-items: center; gap: 8px; } .pill-toggle .on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15,27,61,.12); } .pill-toggle i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }

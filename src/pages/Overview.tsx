@@ -207,6 +207,8 @@ function MobileOverview({ d }: { d: OverviewData }) {
   const nav = useNavigate();
   const s = d.stats;
   const first = d.admin.name.split(" ")[0];
+  const pct = Math.round((s.publishedBatches.published / s.publishedBatches.total) * 100);
+  const maxBar = 3.6;
   const attention = [
     { t: "CSC 201 result batch", m: "Computer Science · HOD review", b: "Review", tone: "amber" as const, dot: "amber", to: "/portal/results" },
     { t: "Graduation list · 2024/25", m: "Registry · 24 records", b: "Pending", tone: "purple" as const, dot: "purple", to: "/portal/graduation" },
@@ -214,18 +216,56 @@ function MobileOverview({ d }: { d: OverviewData }) {
     { t: "Admission Batch B", m: "3 invalid rows · Correction required", b: "Errors", tone: "red" as const, dot: "red", to: "/portal/admissions" },
   ];
   return (
-    <div className="page-pad m-page">
+    <div className="page-pad m-page m-ov">
       <div className="m-eyebrow">{d.institution.session} · {d.institution.term}</div>
       <h1 className="m-h1">Your institution, at a glance.</h1>
       <p className="m-sub">Good morning, {first}. Here's what needs your attention.</p>
 
-      <div className="m-stats">
-        <div><b>{fmt(s.activeStudents.value)}</b><strong>Active students</strong><small>{s.activeStudents.faculties} faculties</small></div>
-        <div><b>{s.publishedBatches.published}/{s.publishedBatches.total}</b><strong>Published batches</strong><small>86% coverage</small></div>
-        <div><b>{s.openRequests.value}</b><strong>Open requests</strong><small>{s.openRequests.records} records · {s.openRequests.transcripts} transcripts</small></div>
-        <div><b>{s.nyscReview.value}</b><strong>NYSC reviews</strong><small>{s.nyscReview.cohort.replace(" graduating cohort", " cohort")}</small></div>
+      <div className="term-strip m-term-strip">
+        <span className="term-pill">{d.termStatus.session}</span>
+        <strong>{d.termStatus.term}</strong>
+        <span className="dot-note"><i className="dot green" />{d.termStatus.phase}</span>
       </div>
-      <Button variant="dark" className="block big" onClick={() => nav("/portal/results")}>Review academic queue →</Button>
+
+      <div className="m-gstats">
+        <div className="stat-card sc-purple">
+          <div className="sc-top"><span className="sc-ico"><Icon name="students" size={16} /></span></div>
+          <div className="sc-val">{fmt(s.activeStudents.value)}</div>
+          <div className="sc-label">Active students</div>
+          <div className="sc-foot">{s.activeStudents.faculties} faculties · {s.activeStudents.departments} depts</div>
+        </div>
+        <div className="stat-card sc-amber">
+          <div className="sc-top"><span className="sc-ico"><Icon name="check" size={16} /></span></div>
+          <div className="sc-val">{s.publishedBatches.published}<small> / {s.publishedBatches.total}</small></div>
+          <div className="sc-label">Published batches</div>
+          <div className="sc-bar"><i style={{ width: `${pct}%` }} /></div>
+          <div className="sc-foot">{pct}% complete</div>
+        </div>
+        <div className="stat-card sc-red">
+          <div className="sc-top"><span className="sc-ico"><Icon name="inbox" size={16} /></span></div>
+          <div className="sc-val">{s.openRequests.value}</div>
+          <div className="sc-label">Open requests</div>
+          <div className="sc-foot">{s.openRequests.records} records · {s.openRequests.transcripts} transcripts</div>
+        </div>
+        <div className="stat-card sc-blue">
+          <div className="sc-top"><span className="sc-ico"><Icon name="shield" size={16} /></span></div>
+          <div className="sc-val">{s.nyscReview.value}</div>
+          <div className="sc-label">NYSC reviews</div>
+          <div className="sc-foot">{s.nyscReview.cohort.replace(" graduating cohort", " cohort")}</div>
+        </div>
+      </div>
+
+      <Button variant="primary" className="block big" onClick={() => nav("/portal/results")}>Review academic queue →</Button>
+
+      <div className="m-quick">
+        {d.quickActions.map((a, i) => (
+          <Link key={a.id} to={a.to} className="quick">
+            <span className={cx("quick-ico", `qi-${i}`)}><Icon name={["upload", "check", "doc", "clipboard"][i]} size={16} /></span>
+            <span className="quick-t"><strong>{a.title}</strong><small>{a.hint}</small></span>
+            <span className={cx("quick-arrow", `qi-${i}`)}>↗</span>
+          </Link>
+        ))}
+      </div>
 
       <Card pad={false} className="m-card">
         <h3 className="m-card-t">Needs your attention</h3>
@@ -237,12 +277,54 @@ function MobileOverview({ d }: { d: OverviewData }) {
           ))}
         </ul>
       </Card>
+
+      <div className="cgpa-card m-cgpa">
+        <div className="cg-top"><span>Institution CGPA</span><em>{d.institutionCgpa.session}</em></div>
+        <div className="cg-val">{d.institutionCgpa.value.toFixed(2)}</div>
+        <div className="cg-bar"><i style={{ width: `${(d.institutionCgpa.value / d.institutionCgpa.max) * 100}%` }} /></div>
+        <div className="cg-foot">{((d.institutionCgpa.value / d.institutionCgpa.max) * 100).toFixed(1)}% of {d.institutionCgpa.max.toFixed(2)} maximum scale</div>
+      </div>
+
+      <Card className="m-card">
+        <div className="card-head"><div><h3 className="card-title">Academic progress</h3><p className="card-sub">Average CGPA · Published results</p></div></div>
+        <div className="bars m-bars" role="img" aria-label="Average CGPA by session">
+          {d.cgpaTrend.map((b, i) => {
+            const last = i === d.cgpaTrend.length - 1;
+            return (
+              <div className="bar-col" key={b.session}>
+                <span className="bar-val">{b.value.toFixed(2)}</span>
+                <div className={cx("bar", last && "bar-now")} style={{ height: `${(b.value / maxBar) * 100}%` }} />
+                <span className="bar-x">{b.session}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="legend">
+          <span><i className="sq purple" />Cohort mean <b>{d.institutionCgpa.value.toFixed(2)} / {d.institutionCgpa.max.toFixed(2)}</b></span>
+          <span><i className="dot green" />Pass rate <b className="green-t">{d.passRate}%</b></span>
+        </div>
+      </Card>
+
       <Card pad={false} className="m-card">
         <h3 className="m-card-t">Academic calendar</h3>
         <ul className="m-list plain">
-          {d.calendar.map((c) => <li key={c.id}><div><strong>{c.title}</strong><small>{c.meta}</small></div></li>)}
+          {d.calendar.map((c) => <li key={c.id}><i className={cx("dot", c.tone)} /><div><strong>{c.title}</strong><small>{c.meta}</small></div><Badge tone={c.tone}>{c.status}</Badge></li>)}
         </ul>
       </Card>
+
+      <Card className="m-card">
+        <CardHeader title="Faculty performance" sub="Pass rate · First semester 2025/26" icon="chart" tone="amber" />
+        <ul className="hbars">
+          {d.facultyPerformance.map((f) => (
+            <li key={f.name}>
+              <span>{f.name}</span>
+              <div className="track"><i className={`fill-${f.tone}`} style={{ width: `${f.passRate}%` }} /></div>
+              <b>{f.passRate}%</b>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       <Card pad={false} className="m-card">
         <h3 className="m-card-t">Recent activity</h3>
         <ul className="m-list plain">
@@ -252,6 +334,7 @@ function MobileOverview({ d }: { d: OverviewData }) {
           ].map((a) => <li key={a.t}><i className={cx("dot", a.dot)} /><div><strong>{a.t}</strong><small>{a.m}</small></div></li>)}
         </ul>
       </Card>
+
       <div className="banner banner-purple">
         <span className="banner-ico"><Icon name="info" size={16} /></span>
         <div><strong>Institution scope only</strong><div>No tenant switcher. This account is authorized only for {d.institution.name}.</div></div>

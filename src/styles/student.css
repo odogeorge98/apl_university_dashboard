@@ -4,7 +4,7 @@
 .eyebrow-i { font-size: 10px !important; letter-spacing: .12em; font-weight: 700; } .inst-title { font-weight: 700; font-size: 13.5px; color: var(--ink); margin: 2px 0; }
 .sidebar .side-note { margin: 14px 12px 8px; padding: 12px 14px; background: #fff3d6; border-radius: 10px; font-size: 12px; } .side-note span { display: block; color: #6b5a2a; margin-top: 3px; }
 .student-shell .sidebar .side-user { margin-top: auto; }
-.sp.page-pad { max-width: 1260px; margin: 0; } .sp .big-h { font-size: 30px; }
+.sp.page-pad { max-width: none; margin: 0; } .sp .big-h { font-size: 30px; }
 .sp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; } .row-b { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .row-gap { display: flex; gap: 10px; align-items: center; } .wrap { flex-wrap: wrap; }
 .foot.left { text-align: left; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 30px; }
 .sp-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 18px; align-items: start; } .sp-grid.wide2 { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
